@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumeara – Sales Dashboard (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E0E0F;--ink:#F2F0EB;--mute:#8F8D88;--line:#2A2A2C;--panel:#161617;--amber:#E9B872;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 22px 64px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h1{font:400 clamp(52px,10vw,104px)/.95 "Instrument Serif",serif;letter-spacing:-.02em;overflow:hidden;padding-bottom:.05em}
+h1 span{display:inline-block;transform:translateY(105%);animation:up 1s var(--ease) forwards}
+@keyframes up{to{transform:none}}
+.tag{color:var(--mute);font-size:14px;margin-top:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:7px 16px;border-radius:999px;font-size:14px;color:var(--mute);transition:background .3s,color .3s}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.kpi{padding:26px 18px 26px 0}
+.kpi+.kpi{padding-left:18px;border-left:1px solid var(--line)}
+.kpi small{color:var(--mute);font-size:14px}
+.kpi b{display:block;font:400 clamp(32px,5vw,52px)/1.1 "Instrument Serif",serif;margin-top:4px}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:0;border-bottom:1px solid var(--line)}
+.card{padding:26px 0}
+.card+.card{padding-left:26px;border-left:1px solid var(--line)}
+h2{font:400 26px/1.2 "Instrument Serif",serif;margin-bottom:4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:18px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg rect.b{fill:#4A4946;transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .9s var(--ease),fill .2s}
+svg.go rect.b{transform:scaleY(1)}
+svg rect.b.max{fill:var(--amber)}
+svg rect.b:hover{fill:var(--ink)}
+svg text{fill:var(--mute);font:12px "Instrument Sans",sans-serif}
+svg line{stroke:var(--line)}
+.sc{margin-bottom:16px}
+.sc div{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+.sc i{display:block;height:6px;border-radius:6px;background:#2A2A2C}
+.sc i s{display:block;height:100%;width:0;border-radius:6px;background:#8F8D88;transition:width 1s var(--ease)}
+.sc.first i s{background:var(--amber)}
+.empty{color:var(--mute);padding:30px 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:26px 0 12px}
+input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.btn{font:600 14px "Instrument Sans";cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 18px;transition:transform .25s var(--ease)}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:12px 10px 12px 0;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--mute);font-weight:500;font-size:13px;cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{color:var(--ink)}
+tbody tr{opacity:0;animation:fade .5s var(--ease) forwards}
+@keyframes fade{from{transform:translateY(8px)}to{opacity:1;transform:none}}
+.chip{padding:2px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px}
+.chip.Delivered{color:var(--amber);border-color:#5b4a2c}
+form.add{display:flex;flex-wrap:wrap;gap:10px;padding:18px;border:1px solid var(--line);border-radius:14px;margin-top:22px;background:var(--panel)}
+form.add b{flex-basis:100%;font:400 22px "Instrument Serif",serif}
+form.add input[type=number]{width:80px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:opacity .15s;z-index:9}
+.note{color:var(--mute);font-size:13px;margin-top:22px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0;padding-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.grid{grid-template-columns:1fr}.card+.card{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}h1 span{transform:none}tbody tr{opacity:1}svg rect.b{transform:none}.sc i s{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div><h1><span>Lumeara</span></h1><p class="tag">Sales dashboard for handmade soy wax candles. Demo data: replace it with real orders below.</p></div>
+<div class="seg" role="group" aria-label="Date range"><button data-r="7">7 days</button><button data-r="30" class="on">30 days</button><button data-r="90">90 days</button></div>
+</div>
+
+<div class="kpis">
+<div class="kpi"><small>Revenue</small><b id="k1">₹0</b></div>
+<div class="kpi"><small>Orders</small><b id="k2">0</b></div>
+<div class="kpi"><small>Average order</small><b id="k3">₹0</b></div>
+<div class="kpi"><small>Repeat customers</small><b id="k4">0%</b></div>
+</div>
+
+<div class="grid">
+<div class="card"><h2>Revenue</h2><p class="sub" id="csub"></p><div id="chart"></div></div>
+<div class="card"><h2>Best-selling scents</h2><p class="sub">Candles sold in this period</p><div id="scents"></div></div>
+</div>
+
+<div class="tools"><h2 style="margin:0">Orders</h2><div><input id="q" type="search" placeholder="Search name or scent" aria-label="Search orders"> <button class="btn ghost" id="clear" type="button">Clear demo data</button> <button class="btn ghost" id="reset" type="button">Reset demo</button></div></div>
+<div class="tw"><table><thead><tr><th data-k="id">Order</th><th data-k="date">Date</th><th data-k="cust">Customer</th><th data-k="scent">Scent</th><th data-k="qty">Qty</th><th data-k="total">Total</th><th data-k="status">Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="empty" id="none" hidden>No orders in this period.</div>
+
+<form class="add" id="add"><b>Add an order</b>
+<input id="fc" placeholder="Customer name" required aria-label="Customer name">
+<select id="fs" aria-label="Scent"></select>
+<input id="fq" type="number" min="1" max="20" value="1" aria-label="Quantity">
+<input id="fd" type="date" required aria-label="Order date">
+<button class="btn" type="submit">Add order</button></form>
+<p class="note">Built with plain HTML, CSS and JavaScript (no libraries), with AI assistance. Orders you add are saved in this browser only.</p>
+</div>
+<div id="tip"></div>
+<script>
+var $=function(s){return document.querySelector(s)};
+var SC=[['Lavender Dusk',399],['Vanilla Bean',449],['Sandalwood',549],['Rose Petal',479],['Cedar & Amber',599],['Citrus Grove',349]];
+var NM=['Aarav','Diya','Kabir','Meera','Rohan','Ananya','Ishaan','Tara','Vihaan','Naina','Arjun','Saanvi','Dev','Riya','Kunal','Isha'];
+var DAY=864e5,KEY='lumeara_orders_v1';
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function iso(d){return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function demo(){var r=rng(7),o=[],id=1000,now=new Date();now.setHours(12,0,0,0);
+for(var d=89;d>=0;d--){var dt=new Date(now-d*DAY),n=1+Math.floor(r()*3)+(dt.getDay()%6===0?2:0);
+for(var i=0;i<n;i++){var s=Math.floor(Math.pow(r(),1.6)*6),q=1+Math.floor(r()*r()*3);
+o.push({id:id++,date:iso(dt),cust:NM[Math.floor(r()*NM.length)]+' '+String.fromCharCode(65+Math.floor(r()*3))+'.',scent:SC[s][0],qty:q,total:q*SC[s][1],status:d>3?'Delivered':(r()<.5?'Shipped':'Packed')})}}return o}
+var orders,range=30,sk='id',sd=-1,qs='';
+try{orders=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(orders))orders=demo();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(orders))}catch(e){}}
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+var shown={};
+function tween(id,to,fmt){var el=$(id),from=shown[id]||0,t0=performance.now();shown[id]=to;
+(function f(t){var p=Math.min(1,(t-t0)/800),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0)}
+function render(){
+var cut=iso(new Date(Date.now()-(range-1)*DAY)),list=orders.filter(function(o){return o.date>=cut});
+var rev=list.reduce(function(a,o){return a+o.total},0),cs={};
+list.forEach(function(o){cs[o.cust]=(cs[o.cust]||0)+1});var u=Object.keys(cs),rp=u.filter(function(c){return cs[c]>1}).length;
+tween('#k1',rev,inr);tween('#k2',list.length,function(v){return Math.round(v)});
+tween('#k3',list.length?rev/list.length:0,inr);tween('#k4',u.length?rp/u.length*100:0,function(v){return Math.round(v)+'%'});
+/* chart */
+var weekly=range===90,nb=weekly?13:range,b=[],start=new Date(Date.now()-(range-1)*DAY);
+for(var i=0;i<nb;i++){var d=new Date(+start+i*(weekly?7:1)*DAY);b.push({v:0,l:d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})})}
+list.forEach(function(o){var ix=Math.round((new Date(o.date+'T12:00:00')-new Date(iso(start)+'T12:00:00'))/DAY);if(weekly)ix=Math.floor(ix/7);if(b[ix])b[ix].v+=o.total});
+$('#csub').textContent=weekly?'Revenue per week':'Revenue per day';
+var mx=Math.max.apply(null,b.map(function(x){return x.v}))||1,W=640,H=240,bw=W/nb,svg='<svg viewBox="0 0 '+W+' '+(H+26)+'">';
+for(var g=0;g<=3;g++){var y=H-H*g/3;svg+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'"/><text x="0" y="'+(y-5)+'">'+inr(mx*g/3)+'</text>'}
+b.forEach(function(x,i){var h=Math.max(2,H*x.v/mx);svg+='<rect class="b'+(x.v===mx&&mx>1?' max':'')+'" x="'+(i*bw+bw*.14)+'" y="'+(H-h)+'" width="'+bw*.72+'" height="'+h+'" rx="3" data-t="'+x.l+': '+inr(x.v)+'" style="transition-delay:'+i*18+'ms"/>';
+if(i%Math.ceil(nb/6)===0)svg+='<text x="'+(i*bw)+'" y="'+(H+18)+'">'+x.l+'</text>'});
+$('#chart').innerHTML=list.length?svg+'</svg>':'<p class="empty">No orders in this period.</p>';
+requestAnimationFrame(function(){requestAnimationFrame(function(){var s=$('#chart svg');if(s)s.classList.add('go')})});
+/* scents */
+var sc={};list.forEach(function(o){sc[o.scent]=(sc[o.scent]||0)+o.qty});
+var arr=Object.keys(sc).map(function(k){return[k,sc[k]]}).sort(function(a,b){return b[1]-a[1]}),top=arr.length?arr[0][1]:1;
+$('#scents').innerHTML=arr.length?arr.map(function(a,i){return '<div class="sc'+(i?'':' first')+'"><div><span>'+a[0]+'</span><span>'+a[1]+'</span></div><i><s data-w="'+a[1]/top*100+'"></s></i></div>'}).join(''):'<p class="empty">No sales yet.</p>';
+requestAnimationFrame(function(){requestAnimationFrame(function(){document.querySelectorAll('#scents s').forEach(function(s){s.style.width=s.dataset.w+'%'})})});
+/* table */
+var ql=qs.toLowerCase(),rows=list.filter(function(o){return !ql||(o.cust+o.scent).toLowerCase().indexOf(ql)>-1});
+rows.sort(function(a,b){return (a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*sd});
+$('#rows').innerHTML=rows.slice(0,12).map(function(o,i){return '<tr style="animation-delay:'+i*45+'ms"><td>#'+o.id+'</td><td>'+new Date(o.date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})+'</td><td>'+esc(o.cust)+'</td><td>'+o.scent+'</td><td>'+o.qty+'</td><td>'+inr(o.total)+'</td><td><span class="chip '+o.status+'">'+o.status+'</span></td></tr>'}).join('');
+$('#none').hidden=rows.length>0}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* events */
+document.querySelectorAll('.seg button').forEach(function(bt){bt.onclick=function(){document.querySelectorAll('.seg button').forEach(function(x){x.classList.remove('on')});bt.classList.add('on');range=+bt.dataset.r;render()}});
+document.querySelectorAll('th').forEach(function(th){th.onclick=function(){var k=th.dataset.k;sd=sk===k?-sd:-1;sk=k;render()}});
+$('#q').oninput=function(e){qs=e.target.value;render()};
+$('#clear').onclick=function(){orders=[];save();render()};
+$('#reset').onclick=function(){orders=demo();save();render()};
+$('#fs').innerHTML=SC.map(function(s){return '<option value="'+s[0]+'">'+s[0]+' – '+inr(s[1])+'</option>'}).join('');
+$('#fd').value=iso(new Date());
+$('#add').onsubmit=function(e){e.preventDefault();var s=SC.filter(function(x){return x[0]===$('#fs').value})[0],q=Math.max(1,+$('#fq').value||1),id=orders.reduce(function(m,o){return Math.max(m,o.id)},999)+1;
+orders.push({id:id,date:$('#fd').value,cust:$('#fc').value.trim(),scent:s[0],qty:q,total:q*s[1],status:'Packed'});save();$('#fc').value='';render()};
+var tip=$('#tip'),ch=$('#chart');
+ch.onmousemove=function(e){var t=e.target.dataset&&e.target.dataset.t;tip.style.opacity=t?1:0;if(t){tip.textContent=t;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY-34+'px'}};
+ch.onmouseleave=function(){tip.style.opacity=0};
+render();
+</script>
+</body>
+</html>
